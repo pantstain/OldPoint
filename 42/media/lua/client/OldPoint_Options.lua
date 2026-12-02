@@ -44,7 +44,7 @@ local nativeFixedView = options:addTickBox(
 )
 
 local verticalViewAdjustment = options:addSlider("verticalViewAdjustment", getText("UI_OldPoint_VerticalViewAdjustment"),
-    -30, 30, 1, 0, getText("UI_OldPoint_VerticalViewAdjustmentHelp"))
+    -20, 30, 1, 0, getText("UI_OldPoint_VerticalViewAdjustmentHelp"))
 
 local function cameraModeOption(id, labelKey, fallback, helpKey, helpFallback)
     local option = options:addComboBox(id, textOrFallback(labelKey, fallback),

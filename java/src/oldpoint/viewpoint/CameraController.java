@@ -292,9 +292,14 @@ final class CameraController {
         return nativeFixedView ? Layout.NATIVE_PITCH : freeOrbitPitch;
     }
 
+    /** Lowest setting keeps the top of the view 2.5 degrees below the horizon, so every pixel still hits ground. */
+    static final int LOWEST_VERTICAL_ADJUSTMENT = -20;
+
     static void setVerticalViewAdjustment(int degrees) {
-        // Raising the orbit makes its forward direction point further down.
-        freeOrbitPitch = Layout.PITCH - (float) Math.toRadians(Math.max(-30, Math.min(30, degrees)));
+        // Raising the orbit makes its forward direction point further down. Below -20 the upper screen
+        // looked at sky, where ground picking, walking and aiming rays have nothing to hit.
+        freeOrbitPitch = Layout.PITCH
+                - (float) Math.toRadians(Math.max(LOWEST_VERTICAL_ADJUSTMENT, Math.min(30, degrees)));
     }
 
     static void setNativeFixedView(boolean value) {
