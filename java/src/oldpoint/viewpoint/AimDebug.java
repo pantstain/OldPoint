@@ -55,7 +55,8 @@ public final class AimDebug {
             for (IsoZombie z : cell.getZombieList()) {
                 if (z.getID() == id) {
                     boolean seen = !VisionSystem.active() || VisionSystem.visible(z, player);
-                    return "(zombie" + (z.isDead() ? ", DEAD" : "") + (seen ? "" : ", NOT VISIBLE") + ")";
+                    return "(zombie" + (z.isDead() ? ", DEAD" : "") + (seen ? "" : ", NOT VISIBLE")
+                            + String.format(" standing at %.2f,%.2f)", z.getX(), z.getY());
                 }
             }
         }
