@@ -35,6 +35,7 @@ public final class ImprovedAim {
     private static BallisticsController targetController;
     private static long targetAt;
     private static int targetX, targetY, targetId;
+    private static boolean lastRed;
 
     private static final ThreadLocal<zombie.iso.Vector2> screenPoint =
             ThreadLocal.withInitial(zombie.iso.Vector2::new);
@@ -147,6 +148,10 @@ public final class ImprovedAim {
                 break;
             }
         }
+        if (red != lastRed) {
+            lastRed = red;
+            AimDebug.red(red, id);
+        }
     }
 
     public static void nativeTargets(Object value) {
@@ -174,6 +179,7 @@ public final class ImprovedAim {
         targetY = Math.round(point.y);
         targetController = controller;
         targetAt = System.nanoTime();
+        AimDebug.hits(targets, controller.getNumberOfCameraTargets(), targetX, targetY);
     }
 
     public static void hit(Object target, Object attacker, Object bodyPart, Object weapon) {
