@@ -183,6 +183,9 @@ public final class ImprovedAim {
     }
 
     public static void hit(Object target, Object attacker, Object bodyPart, Object weapon) {
+        if (attacker == IsoPlayer.getInstance()) {
+            AimDebug.landed(target, bodyPart);
+        }
         if (enabled
                 && CameraController.topDownActive()
                 && target instanceof IsoZombie zombie

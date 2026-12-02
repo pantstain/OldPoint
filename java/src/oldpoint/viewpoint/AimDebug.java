@@ -4,10 +4,11 @@ import java.io.FileWriter;
 import zombie.characters.IsoPlayer;
 import zombie.characters.IsoZombie;
 import zombie.iso.IsoWorld;
+import me.zed_0xff.zombie_buddy.Patch;
 
 /** Temporary: log native camera hits to Zomboid/Lua/OldPoint_aimdebug.txt whenever they change. */
 public final class AimDebug {
-    private static final int MAX_LINES = 600;
+    private static final int MAX_LINES = 1500;
     private static String last = "";
     private static int lines;
 
@@ -42,6 +43,38 @@ public final class AimDebug {
         write(text.toString());
     }
 
+    /** Each shot: the cursor's target, every candidate the shot can land on, and its hit chance. */
+    public static synchronized void fired(Object value) {
+        if (!(value instanceof IsoPlayer player) || player != IsoPlayer.getInstance()) {
+            return;
+        }
+        var controller = player.getBallisticsController();
+        StringBuilder text = new StringBuilder("*** SHOT");
+        if (controller != null) {
+            float[] hits = controller.getCameraTargets();
+            int count = Math.min(controller.getNumberOfCameraTargets(), hits.length / 5);
+            text.append(" | cursor target ").append(count > 0 ? String.valueOf((int) hits[0]) : "none");
+        }
+        text.append(String.format(" | aim time %.1f", player.getAimingDelay()));
+        var list = player.getHitInfoList();
+        if (list.isEmpty()) {
+            text.append(" | NOTHING can be hit");
+        }
+        for (var info : list) {
+            var object = info.getObject();
+            int id = object == null ? -1 : object.getID();
+            text.append(String.format("%n   can hit id=%d chance=%d%% dist=%.2f camera=%b muzzle=%b", id, info.chance,
+                    Math.sqrt(info.distSq), controller != null && controller.isCameraTarget(id),
+                    controller != null && controller.isTarget(id)));
+        }
+        write(text.toString());
+    }
+
+    public static synchronized void landed(Object target, Object part) {
+        int id = target instanceof zombie.characters.IsoGameCharacter c ? c.getID() : -1;
+        write("   => HIT id=" + id + " on " + part);
+    }
+
     public static synchronized void red(boolean red, int targetId) {
         write("   -> on target (red) = " + red + " for id " + targetId);
     }
@@ -74,6 +107,14 @@ public final class AimDebug {
             out.write("\n");
         } catch (Exception error) {
             lines = MAX_LINES;
+        }
+    }
+
+    @Patch(className = "zombie.CombatManager", methodName = "fireWeapon", strictMatch = false)
+    public static final class FirePatch {
+        @Patch.OnEnter
+        public static void enter(@Patch.Argument(0) Object weapon, @Patch.Argument(1) Object owner) {
+            AimDebug.fired(owner);
         }
     }
 }
